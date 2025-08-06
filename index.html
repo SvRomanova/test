@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flexbox Quiz - Інтерактивна Вправа</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            background: rgba(255,255,255,0.2);
+            height: 8px;
+            border-radius: 4px;
+            margin-top: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: white;
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+            border-radius: 4px;
+        }
+
+        .quiz-content {
+            padding: 40px;
+        }
+
+        .question-card {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .question-card.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question-number {
+            color: #667eea;
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            margin-bottom: 25px;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .visual-example {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            min-height: 120px;
+        }
+
+        .flex-container {
+            border: 2px dashed #667eea;
+            border-radius: 8px;
+            padding: 15px;
+            background: rgba(102, 126, 234, 0.1);
+            position: relative;
+        }
+
+        .flex-container::before {
+            content: 'flex container';
+            position: absolute;
+            top: -10px;
+            left: 10px;
+            background: #667eea;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+
+        .flex-item {
+            background: #4facfe;
+            color: white;
+            padding: 15px;
+            margin: 5px;
+            border-radius: 6px;
+            text-align: center;
+            font-weight: bold;
+            min-width: 60px;
+        }
+
+        .options {
+            display: grid;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .option {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.05);
+            transform: translateY(-2px);
+        }
+
+        .option.selected {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.1);
+        }
+
+        .option.correct {
+            border-color: #28a745;
+            background: rgba(40, 167, 69, 0.1);
+            color: #28a745;
+        }
+
+        .option.incorrect {
+            border-color: #dc3545;
+            background: rgba(220, 53, 69, 0.1);
+            color: #dc3545;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            background: #5a6fd8;
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .score-display {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .results {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        .results h2 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            color: #667eea;
+        }
+
+        .final-score {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #28a745;
+            margin: 20px 0;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            font-size: 1.2rem;
+            padding: 15px 30px;
+            margin-top: 20px;
+        }
+
+        /* Flexbox examples */
+        .flex-row { display: flex; flex-direction: row; }
+        .flex-column { display: flex; flex-direction: column; }
+        .justify-center { display: flex; justify-content: center; }
+        .justify-between { display: flex; justify-content: space-between; }
+        .justify-around { display: flex; justify-content: space-around; }
+        .align-center { display: flex; align-items: center; }
+        .align-start { display: flex; align-items: flex-start; }
+        .align-end { display: flex; align-items: flex-end; }
+        .flex-wrap { display: flex; flex-wrap: wrap; }
+        .flex-nowrap { display: flex; flex-wrap: nowrap; }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+
+            .header {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .quiz-content {
+                padding: 20px;
+            }
+
+            .question-text {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Flexbox Quiz</h1>
+            <p>Інтерактивна вправа з 20 запитань</p>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+
+        <div class="quiz-content" id="quizContent">
+            <!-- Questions will be generated here -->
+        </div>
+
+        <div class="results" id="results">
+            <h2>🎉 Вітаємо!</h2>
+            <p>Ви завершили вправу!</p>
+            <div class="final-score" id="finalScore">0/20</div>
+            <p id="scoreMessage"></p>
+            <button class="btn restart-btn" onclick="restartQuiz()">🔄 Почати знову</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "Яка CSS властивість робить елемент flex-контейнером?",
+                visual: `<div class="flex-container" style="display: flex;">
+                    <div class="flex-item">1</div>
+                    <div class="flex-item">2</div>
+                    <div class="flex-item">3</div>
+                </div>`,
+                options: ["display: flex", "flex: 1", "flex-container: true", "position: flex"],
+                correct: 0
+            },
+            {
+                question: "Що робить властивість justify-content: center?",
+                visual: `<div class="flex-container justify-center">
+                    <div class="flex-item">A</div>
+                    <div class="flex-item">B</div>
+                    <div class="flex-item">C</div>
+                </div>`,
+                options: ["Центрує по вертикалі", "Центрує по горизонталі", "Центрує по діагоналі", "Розтягує елементи"],
+                correct: 1
+            },
+            {
+                question: "Яка властивість вирівнює елементи по поперечній осі?",
+                visual: `<div class="flex-container align-center" style="height: 100px;">
+                    <div class="flex-item">1</div>
+                    <div class="flex-item">2</div>
+                    <div class="flex-item">3</div>
+                </div>`,
+                options: ["justify-content", "align-items", "flex-direction", "flex-wrap"],
+                correct: 1
+            },
+            {
+                question: "Що робить flex-direction: column?",
+                visual: `<div class="flex-container flex-column">
+                    <div class="flex-item">Перший</div>
+                    <div class="flex-item">Другий</div>
+                    <div class="flex-item">Третій</div>
+                </div>`,
+                options: ["Розташовує елементи в рядок", "Розташовує елементи в стовпець", "Обертає контейнер", "Змінює розмір елементів"],
+                correct: 1
+            },
+            {
+                question: "Яке значення justify-content розподіляє елементи з рівними проміжками?",
+                visual: `<div class="flex-container justify-between">
+                    <div class="flex-item">A</div>
+                    <div class="flex-item">B</div>
+                    <div class="flex-item">C</div>
+                </div>`,
+                options: ["space-around", "space-between", "space-evenly", "center"],
+                correct: 1
+            },
+
+            {
+                question: "Яка властивість дозволяє flex-елементам переноситися на новий рядок?",
+                visual: `<div class="flex-container flex-wrap" style="width: 200px;">
+                    <div class="flex-item">1</div>
+                    <div class="flex-item">2</div>
+                    <div class="flex-item">3</div>
+                    <div class="flex-item">4</div>
+                </div>`,
+                options: ["flex-wrap: wrap", "flex-break: true", "line-break: auto", "overflow: wrap"],
+                correct: 0
+            },
+            {
+                question: "Що робить align-items: flex-start?",
+                visual: `<div class="flex-container align-start" style="height: 100px;">
+                    <div class="flex-item">A</div>
+                    <div class="flex-item" style="height: 60px;">B</div>
+                    <div class="flex-item">C</div>
+                </div>`,
+                options: ["Вирівнює по центру", "Вирівнює по верхньому краю", "Вирівнює по нижньому краю", "Розтягує елементи"],
+                correct: 1
+            },
+            {
+                question: "Яке значення за замовчуванням має flex-direction?",
+                visual: `<div class="flex-container">
+                    <div class="flex-item">1</div>
+                    <div class="flex-item">2</div>
+                    <div class="flex-item">3</div>
+                </div>`,
+                options: ["column", "row", "row-reverse", "column-reverse"],
+                correct: 1
+            },
+            {
+                question: "Що робить justify-content: space-around?",
+                visual: `<div class="flex-container justify-around">
+                    <div class="flex-item">X</div>
+                    <div class="flex-item">Y</div>
+                    <div class="flex-item">Z</div>
+                </div>`,
+                options: ["Рівні проміжки навколо кожного елемента", "Проміжки тільки між елементами", "Центрує всі елементи", "Розтягує елементи"],
+                correct: 0
+            },
+            {
+                question: "Яка властивість змінює порядок flex-елемента?",
+                visual: `<div class="flex-container">
+                    <div class="flex-item">1</div>
+                    <div class="flex-item" style="order: -1; background: #28a745;">order: -1</div>
+                    <div class="flex-item">3</div>
+                </div>`,
+                options: ["position", "order", "z-index", "priority"],
+                correct: 1
+            },
+            {
+                question: "Що робить align-items: stretch?",
+                visual: `<div class="flex-container" style="height: 100px; align-items: stretch;">
+                    <div class="flex-item">A</div>
+                    <div class="flex-item">B</div>
+                    <div class="flex-item">C</div>
+                </div>`,
+                options: ["Стискає елементи", "Розтягує елементи на всю висоту контейнера", "Центрує елементи", "Зменшує елементи"],
+                correct: 1
+            },
+            {
+                question: "Яка властивість контролює головну вісь у flex-контейнері?",
+                visual: `<div class="flex-container">
+                    <div class="flex-item">→</div>
+                    <div class="flex-item">→</div>
+                    <div class="flex-item">→</div>
+                </div>`,
+                options: ["align-items", "justify-content", "flex-wrap", "align-content"],
+                correct: 1
+            },
+
+            {
+                question: "Яке значення align-items вирівнює елементи по нижньому краю?",
+                visual: `<div class="flex-container align-end" style="height: 100px;">
+                    <div class="flex-item">1</div>
+                    <div class="flex-item" style="height: 40px;">2</div>
+                    <div class="flex-item">3</div>
+                </div>`,
+                options: ["flex-start", "center", "flex-end", "baseline"],
+                correct: 2
+            },
+
+            {
+                question: "Яка властивість дозволяє вирівняти окремий flex-елемент?",
+                visual: `<div class="flex-container" style="height: 100px;">
+                    <div class="flex-item">A</div>
+                    <div class="flex-item" style="align-self: flex-end; background: #28a745;">align-self: flex-end</div>
+                    <div class="flex-item">C</div>
+                </div>`,
+                options: ["align-items", "align-self", "justify-self", "flex-align"],
+                correct: 1
+            },
+
+            {
+                question: "Яке значення flex-wrap запобігає переносу елементів?",
+                visual: `<div class="flex-container flex-nowrap" style="width: 200px; overflow: hidden;">
+                    <div class="flex-item">1</div>
+                    <div class="flex-item">2</div>
+                    <div class="flex-item">3</div>
+                    <div class="flex-item">4</div>
+                </div>`,
+                options: ["wrap", "nowrap", "wrap-reverse", "no-wrap"],
+                correct: 1
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let selectedAnswer = null;
+        let answered = false;
+
+        function initQuiz() {
+            showQuestion(currentQuestion);
+            updateProgress();
+        }
+
+        function showQuestion(index) {
+            const quizContent = document.getElementById('quizContent');
+            const question = questions[index];
+
+            quizContent.innerHTML = `
+                <div class="question-card active">
+                    <div class="question-number">Запитання ${index + 1} з ${questions.length}</div>
+                    <div class="question-text">${question.question}</div>
+                    <div class="visual-example">${question.visual}</div>
+                    <div class="options">
+                        ${question.options.map((option, i) =>
+                            `<div class="option" onclick="selectAnswer(${i})">${option}</div>`
+                        ).join('')}
+                    </div>
+                    <div class="navigation">
+                        <button class="btn" onclick="previousQuestion()" ${index === 0 ? 'disabled' : ''}>
+                            ← Попереднє
+                        </button>
+                        <div class="score-display">Рахунок: ${score}/${questions.length}</div>
+                        <button class="btn" id="nextBtn" onclick="nextQuestion()" disabled>
+                            ${index === questions.length - 1 ? 'Завершити' : 'Наступне →'}
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            selectedAnswer = null;
+            answered = false;
+        }
+
+        function selectAnswer(answerIndex) {
+            if (answered) return;
+
+            const options = document.querySelectorAll('.option');
+            const question = questions[currentQuestion];
+
+            // Remove previous selections
+            options.forEach(option => option.classList.remove('selected'));
+
+            // Mark selected answer
+            options[answerIndex].classList.add('selected');
+            selectedAnswer = answerIndex;
+
+            // Enable next button
+            document.getElementById('nextBtn').disabled = false;
+
+            // Show correct/incorrect after selection
+            setTimeout(() => {
+                answered = true;
+                options.forEach((option, index) => {
+                    if (index === question.correct) {
+                        option.classList.add('correct');
+                    } else if (index === selectedAnswer && index !== question.correct) {
+                        option.classList.add('incorrect');
+                    }
+                });
+
+                if (selectedAnswer === question.correct) {
+                    score++;
+                    updateScoreDisplay();
+                }
+            }, 500);
+        }
+
+        function nextQuestion() {
+            if (selectedAnswer === null) return;
+
+            if (currentQuestion < questions.length - 1) {
+                currentQuestion++;
+                showQuestion(currentQuestion);
+                updateProgress();
+            } else {
+                showResults();
+            }
+        }
+
+        function previousQuestion() {
+            if (currentQuestion > 0) {
+                currentQuestion--;
+                showQuestion(currentQuestion);
+                updateProgress();
+            }
+        }
+
+        function updateProgress() {
+            const progress = ((currentQuestion + 1) / questions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function updateScoreDisplay() {
+            const scoreDisplay = document.querySelector('.score-display');
+            scoreDisplay.textContent = `Рахунок: ${score}/${questions.length}`;
+        }
+
+        function showResults() {
+            document.getElementById('quizContent').style.display = 'none';
+            const results = document.getElementById('results');
+            const finalScore = document.getElementById('finalScore');
+            const scoreMessage = document.getElementById('scoreMessage');
+
+            finalScore.textContent = `${score}/${questions.length}`;
+
+            let message = '';
+            const percentage = (score / questions.length) * 100;
+
+            if (percentage >= 90) {
+                message = '🏆 Відмінно! Ви чудово знаєте Flexbox!';
+                finalScore.style.color = '#28a745';
+            } else if (percentage >= 70) {
+                message = '👍 Добре! Ви маєте хороші знання Flexbox!';
+                finalScore.style.color = '#ffc107';
+            } else if (percentage >= 50) {
+                message = '📚 Непогано! Варто ще попрактикуватися з Flexbox.';
+                finalScore.style.color = '#fd7e14';
+            } else {
+                message = '💪 Потрібно більше практики! Спробуйте ще раз!';
+                finalScore.style.color = '#dc3545';
+            }
+
+            scoreMessage.textContent = message;
+            results.classList.add('show');
+        }
+
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            selectedAnswer = null;
+            answered = false;
+
+            document.getElementById('results').classList.remove('show');
+            document.getElementById('quizContent').style.display = 'block';
+
+            initQuiz();
+        }
+
+        // Initialize quiz when page loads
+        window.onload = initQuiz;
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'96ac998d947624ac',t:'MTc1NDQ2MzAyNC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
